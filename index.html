@@ -3788,6 +3788,40 @@ html[data-layout="m3"] .proj-pane .proj-cards.is-list .proj-card-text { max-widt
     left: calc(100% + var(--flow-gap) - 9px); top: 50%;
     transform: translateY(-50%) rotate(-45deg);
   }
+  /* Row wrap: the last card in a row doesn't point "ahead" off the grid -
+     its connector drops into the row gap, runs back left and turns down into
+     the first card of the next row, like a flowchart. Two rounded bends:
+     the row-end card draws the drop + run (::after), the row-start card
+     draws the final bend (num::after) and the chevron (num::before). */
+  .proj-flow { --flow-r: 10px; --flow-line: color-mix(in oklab, var(--accent) 55%, transparent); }
+  .proj-flow > li:nth-child(3n):not(:last-child)::before { content: none; }
+  .proj-flow > li:nth-child(3n):not(:last-child)::after {
+    left: auto; right: 50%; top: 100%; transform: none;
+    width: calc(200% + 2 * var(--flow-gap) - var(--flow-r));
+    height: calc(var(--flow-gap) / 2);
+    background: none;
+    border-right: 1.5px solid var(--flow-line);
+    border-bottom: 1.5px solid var(--flow-line);
+    border-bottom-right-radius: var(--flow-r);
+    box-sizing: border-box;
+  }
+  .proj-flow > li:nth-child(3n+1):not(:first-child) .proj-flow-num::after,
+  .proj-flow > li:nth-child(3n+1):not(:first-child) .proj-flow-num::before {
+    content: ''; position: absolute; pointer-events: none;
+  }
+  .proj-flow > li:nth-child(3n+1):not(:first-child) .proj-flow-num::after {
+    left: calc(50% - .75px); top: calc(var(--flow-gap) / -2 - 1.5px);
+    width: var(--flow-r); height: calc(var(--flow-gap) / 2);
+    border-left: 1.5px solid var(--flow-line);
+    border-top: 1.5px solid var(--flow-line);
+    border-top-left-radius: var(--flow-r);
+    box-sizing: border-box;
+  }
+  .proj-flow > li:nth-child(3n+1):not(:first-child) .proj-flow-num::before {
+    left: 50%; top: -9px; width: 8px; height: 8px;
+    border-right: 1.5px solid var(--accent); border-bottom: 1.5px solid var(--accent);
+    transform: translateX(-50%) rotate(45deg);
+  }
 }
 
 /* Media: full pane width, natural height, 8px caption gap */
@@ -4627,6 +4661,7 @@ const COMPANIES = [
   },
 ];
 
+const AIAD = 'ai-assisted-design/';
 const PROJECTS = [
   {
     id: 'help-center',
@@ -5320,6 +5355,240 @@ const PROJECTS = [
       },
     ],
   },
+  {
+    id: 'ai-assisted-design',
+    n: '05',
+    title: 'AI assisted design',
+    subtitle: 'Redesigning every Article Edit field, with Claude building and me deciding',
+    role: 'Lead Designer, directing Claude',
+    year: '2026',
+    timeline: '6 weeks · 26 Oct - 4 Dec 2026',
+    platform: 'Web - Article Edit, 1920',
+    team: 'Designer + Claude · PO · developers',
+    sector: 'B2B SaaS · Enterprise knowledge',
+    kind: 'B2B SaaS',
+    kinds: ['B2B SaaS', 'AI workflow'],
+    company: 'KMS Lighthouse',
+    tile: 'wide',
+    summary: 'How the full set of Article Edit fields was redesigned and handed off to development: one Figma file, one page per field, every screen built from real Spark parts, and every developer question answered with a link to a screen. I designed and decided; Claude built the screens in Figma, checked them and drafted the replies.',
+    heroImage: AIAD + 'file-flows.jpg',
+    heroContained: true,
+    tileImage: AIAD + 'file-flows.jpg',
+    swatch: { from: '#123A66', to: '#0A1E36', mark: '#6AA9F0' },
+    sections: [
+      /* ── Context ── */
+      { id: 'numbers', title: 'At a glance', kind: 'outcomes',
+        items: [
+          { num: '24', label: 'field pages, plus the shared Field template' },
+          { num: '~515', label: 'flow screens at 1920 px' },
+          { num: '6', label: 'weeks, in one continuous working chat' },
+        ],
+      },
+      { id: 'goal', title: 'The goal',
+        group: 'context', groupLabel: 'Context',
+        body: [
+          'In Article Edit, a content manager edits an article\'s fields. The facelift epic has one Jira story per field type, and each story needed a design developers could build from without guessing: every state, every edge case, every error, in the new Spark look.',
+          'The inputs for each field were its Jira story and comments, my original design, my coded HTML prototype and, for read-only fields, the Article View design. Three goals guided the work:',
+        ],
+        listStyle: 'cards',
+        list: [
+          { icon: 'merge', label: 'One behaviour for every field', text: 'Every field sits in a shared Field template: view mode first, a click enters edit mode, and the same hover, mandatory, locked, co-editing and error states everywhere. Each field only supplies its content.' },
+          { icon: 'layers', label: 'Real design-system parts only', text: 'Everything is built from live Spark components and Spark+ organisms. Nothing detached or redrawn, so the file can become a component library.' },
+          { icon: 'chat', label: 'Answers, not open questions', text: 'Every question from developers and the PO is answered in the design, with a link to a screen, then posted to Jira.' },
+        ],
+      },
+      { id: 'roles', title: 'Who did what',
+        group: 'context',
+        body: [
+          'I designed and decided. Claude did the building, checking and drafting: building screens and components with real Spark instances through the Figma API, reading stories and comments in Jira, running Spark and WCAG audits with our design handoff skills, and drafting Jira replies and Teams posts for me to approve.',
+          'Nothing reached the team without my sign-off. Every Jira reply was drafted first and posted only after I approved the exact text, and Teams summaries I posted myself.',
+        ],
+      },
+
+      /* ── The file ── */
+      { id: 'file', title: 'One page per field',
+        group: 'file', groupLabel: 'The file',
+        body: [
+          'Everything lives in one Figma file. The work started in my original design file and moved to a new one in week two, when the old file ran low on space; every instance was relinked after the move.',
+          'Pages are grouped by phase, plus a sandbox where every new field and every later change is built and checked first. Every field page uses the same layout: a grey page, a header with the story name and a Jira link, a white components section, and a white Flows section with rows of 1920 px screens.',
+        ],
+        media: [
+          { src: AIAD + 'file-components.jpg', caption: 'Components section - one plain component set per field, a label above each variant', kind: 'wide' },
+          { src: AIAD + 'file-flows.jpg', caption: 'Flows section - each row is one flow, read left to right from entry point to "End of flow"', kind: 'wide' },
+        ],
+      },
+      { id: 'anatomy', title: 'Anatomy of a screen',
+        group: 'file',
+        sideBySide: true,
+        list: [
+          { label: 'A stable code', text: 'such as B52@1920. Codes are never renumbered once someone has referenced them; a new screen takes the next free number.' },
+          { label: 'A title written as a flow step:', text: '"User clicks the field - edit mode". Errors start with "Error -", the last step with "End of flow -".' },
+          { label: 'The screen itself,', text: 'on the edit-mode page layout, with the real Field template instance in the right state and the field\'s component in its slot.' },
+          { label: 'Designer notes:', text: 'short bullets for developers on behaviour, limits, keyboard and screen-reader behaviour.' },
+          { label: 'Full page height.', text: 'Screens grow with their content - no crop at the fold, no fake scroll.' },
+        ],
+        sideMedia: { src: AIAD + 'file-screen-slot.jpg', caption: 'One screen slot - title, screen, and dev-facing notes underneath' },
+      },
+
+      /* ── Method ── */
+      { id: 'method', title: 'Field by field',
+        group: 'method', groupLabel: 'Method',
+        body: ['This sequence settled over the first two weeks, then ran for every field and every later change.'],
+        listStyle: 'flow',
+        list: [
+          { label: 'Intake', text: 'Read the story, its criteria and every comment; open the original design and the prototype. Build from design data, not screenshots.' },
+          { label: 'Screen contract', text: 'A screen list per ticket: flows, one screen per state or edge case, decisions, open questions.' },
+          { label: 'Component set first', text: 'One plain set per field drops into the template slot. Variants only for structural changes.' },
+          { label: 'Build in the sandbox', text: '1920 px frames on the edit-mode layout, each with the template in the right state.' },
+          { label: 'QA', text: 'Automated Spark and WCAG check, a QA box on each screen, then my review by Figma link.' },
+          { label: 'Notes and titles', text: 'Once approved, QA boxes come off; each screen gets its title and developer notes.' },
+          { label: 'Move to the field page', text: 'Lay it out like the reference page, leave the sandbox empty, then a "touch pass".' },
+          { label: 'Later changes', text: 'A QA copy beside the screen; once approved it replaces the original in place, so links keep working.' },
+          { label: 'Communicate', text: 'A Jira reply with a Figma link per changed screen, the PO tagged where the story must change.' },
+        ],
+      },
+      { id: 'rules-early', title: 'Two rules from the start',
+        group: 'method',
+        sideBySide: true,
+        body: [
+          'Check the original before building or fixing a screen. And build, don\'t block: developers\' open questions get answered in the design from the story, the legacy product and Figma. I was asked only where those sources conflicted, and a missing kit part became a clearly labelled local component.',
+        ],
+        sideMedia: { src: AIAD + 'method-p08.jpg', caption: 'Item picker P08 - each screen is one real moment of a flow, here the item search with items ticked' },
+      },
+
+      /* ── Fields ── */
+      { id: 'phase-1', title: 'Phase 1',
+        group: 'fields', groupLabel: 'Every field',
+        body: [
+          'Before the fields came the template every field sits in: view, hover, edit, keyboard focus, co-editing, locked and error variants, a full-width version, Show more/less, and the dynamic caption - reviewed on its own, with an empty slot, so the review stayed on the template.',
+          'Then seven fields, one example screen each:',
+        ],
+        media: [
+          { src: AIAD + 'f-input.jpg', caption: 'Input - one field for string, number, currency, hour, email and hyperlink. Errors use the Spark input\'s own Error state and replace the hint.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-phone.jpg', caption: 'Phone number - the template\'s size setting drives both the character limit and the width.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-radio.jpg', caption: 'Radio - items in a wrapping row, because Spark Radio Groups can\'t wrap. On a mandatory field, Reset stays focusable but aria-disabled.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-multiselect.jpg', caption: 'Multi select - values reordered by drag handle, shown as bullets, numbers or separators.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-textarea.jpg', caption: 'Text area - typing @ opens the glossary list at the caret; offline, archived and hidden terms carry a tag.', kind: 'wide', col: 1 },
+          { src: AIAD + 'f-date.jpg', caption: 'Date picker - Spark date input and calendar. An invalid date reverts when the user leaves the field.', kind: 'wide', col: 1 },
+          { src: AIAD + 'f-dropdown.jpg', caption: 'Dropdown - Spark dropdown with search. An empty code table disables the field and shows a hint.', kind: 'wide', col: 1 },
+        ],
+      },
+      { id: 'phase-2', title: 'Phase 2',
+        group: 'fields',
+        body: ['Seven richer fields - files, pickers and embeds. The Item picker page became the layout every other field page follows.'],
+        media: [
+          { src: AIAD + 'f-upload.jpg', caption: 'Upload - Spark Image and Image viewer, plus errors for size, format, multiple files and failed uploads.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-complex.jpg', caption: 'Complex - a sentence with inline inputs that grow from 96 to 400 px, then scroll.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-iframe.jpg', caption: 'Iframe - full width, resizable, with Reset size back to the last saved size.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-external-link.jpg', caption: 'External link - always the Spark Link component, never styled text.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-external-file.jpg', caption: 'External file - images, PDF and video from File Manager; subtitles as Spark Compact Cards.', kind: 'wide', col: 1 },
+          { src: AIAD + 'f-item-picker.jpg', caption: 'Item picker - view mode hides unavailable items; edit mode shows them with status tags.', kind: 'wide', col: 1 },
+          { src: AIAD + 'f-external-element.jpg', caption: 'External element - pick an article, then one of its elements, then Link.', kind: 'wide', col: 1 },
+        ],
+      },
+      { id: 'phase-3', title: 'Phase 3',
+        group: 'fields',
+        body: ['Eight fields, plus Article title and Short description still in progress. The Editor field\'s Nested variants became the way HTML sits inside other fields.'],
+        media: [
+          { src: AIAD + 'f-editor.jpg', caption: 'Editor - a real Spark Text area; its Nested variants are reused for FAQ answers and table cells.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-compute.jpg', caption: 'Compute - read-only; pointing at the result explains where it comes from.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-included-vat.jpg', caption: 'Included VAT - derived from another field, so it can\'t be mandatory.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-linked-items.jpg', caption: 'Linked items - the first field built, and the one that set the view-first rule.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-article-title.jpg', caption: 'Article title (in progress) - built from the prototype alone; glossary terms open the Spark+ Glossary card.', kind: 'wide', col: 0 },
+          { src: AIAD + 'f-element-container.jpg', caption: 'Element container - a table inside a field, following Spark\'s table rules, with pinned row actions.', kind: 'wide', col: 1 },
+          { src: AIAD + 'f-dynamic-dropdown.jpg', caption: 'Dynamic dropdown - drag into order; unused values are greyed. A multi-select card version was rejected.', kind: 'wide', col: 1 },
+          { src: AIAD + 'f-topic.jpg', caption: 'Topic - a group of fields shown as one box, edited one field at a time.', kind: 'wide', col: 1 },
+          { src: AIAD + 'f-short-description.jpg', caption: 'Short description (in progress) - the AI suggestion is an icon button beside the text area, in edit mode only.', kind: 'wide', col: 1 },
+        ],
+      },
+
+      /* ── Deep dives ── */
+      { id: 'deep-faq', title: 'FAQ: two concepts, one winner',
+        group: 'deep', groupLabel: 'Deep dives',
+        mediaSplit: 'right',
+        body: [
+          'The story asked for a pencil per question, one question edited at a time, and Save and Cancel on each. Two concepts were built in the sandbox and compared: one edited each question in a modal; the other edited in place - no pencil, several questions open at once, changes kept as you type, the answer in the Nested Editor.',
+          'Inline editing won and replaced the FAQ page. Each question also got a menu (Delete, Duplicate, Move to top or bottom). AI suggestions were reworked from how the current product behaves: a suggestion for one question shows in a card under its answer, with no modal.',
+        ],
+        media: [
+          { src: AIAD + 'deep-faq-menu.jpg', caption: 'The question menu', kind: 'wide' },
+          { src: AIAD + 'deep-faq-ai.jpg', caption: 'An AI suggestion in a card under the answer', kind: 'wide' },
+        ],
+      },
+      { id: 'deep-topic', title: 'Topic: a field made of fields',
+        group: 'deep',
+        sideBySide: true,
+        body: [
+          'Topic was built twice. The first version ignored the template. The fix was to treat the whole topic box as the field\'s content inside the full-width template, the same way FAQ works, so it gets every template state for free.',
+          'Each field inside the topic then got its own hover box, mandatory mark included. Clicking a field opens the topic with that field in edit mode, the same way a question opens in the FAQ.',
+        ],
+        sideMedia: { src: AIAD + 'deep-topic-hover.jpg', caption: 'Hovering one field inside the topic shows its own hover box' },
+      },
+      { id: 'deep-upload', title: 'Upload: place by side',
+        group: 'deep',
+        sideBySide: true,
+        body: [
+          'For weeks, the place-by-side screens showed a small inline card that was never part of my design. The first fix only hid a dropdown on top of the wrong layout. The real fix was to go back to the original: the image sits in a side column at the top right of the article; readers see it only there; the author still sees the field in place, with a note explaining where readers see it.',
+          'The rule that came out of it: open the original before changing a screen, and read a Spark component\'s own guideline before offering options for it.',
+        ],
+        sideMedia: { src: AIAD + 'deep-upload-side.jpg', caption: 'Place by side in view mode - the side column and the author note' },
+      },
+      { id: 'deep-locked', title: 'Locked fields: four rounds to one rule',
+        group: 'deep',
+        sideBySide: true,
+        body: [
+          'When another user locks an item, every field shows a lock with a "locked by" tooltip. The lock moved around for weeks - over the content, then right after the title, with tooltips pointing the wrong way.',
+          'Then the rule was fixed for good: the lock always sits at the far right of the field, with the tooltip above it. The template\'s Locked variant now enforces it, and twelve screens across twelve fields were corrected. The root cause: Spark\'s tooltip "Direction" is the side the arrow is on, not the side the tooltip appears on.',
+        ],
+        sideMedia: { src: AIAD + 'deep-locked.jpg', caption: 'A locked field - lock at the far right, tooltip above it' },
+      },
+
+      /* ── Learnings ── */
+      { id: 'timeline', title: 'Six weeks',
+        group: 'learnings', groupLabel: 'Learnings',
+        listStyle: 'cards',
+        cardsLayout: 'list',
+        list: [
+          { label: 'Week 1 · Start in the original file', text: 'Linked items and FAQ go through the handoff process on one sandbox page. The first QA rounds set the core rules: view mode by default, real template instances, Spark Accordion and Dialog.' },
+          { label: 'Week 2 · New file, Phases 1 and 2', text: 'The work moves to a new file. 129 per-screen content components are replaced by one set per field. The page-per-field layout is set, and thirteen fields are built.' },
+          { label: 'Week 3 · Phase 3 and stricter rules', text: '"Spark parts, not look-alikes" is applied across the file. Article title and Short description are built from the prototype.' },
+          { label: 'Week 4 · Developer rounds and a big QA batch', text: '"Sandbox first for every change" and "stable screen numbers" become rules. Three sandbox batches go through QA and onto their pages.' },
+          { label: 'Week 5 · Posting, and FAQ concepts', text: 'Eight Jira replies are posted. The FAQ modal concept is built, then the AI suggestions rework, then inline editing.' },
+          { label: 'Week 6 · Clean-up and communication', text: 'Inline editing replaces the FAQ page, the lock moves to the far right across the file, and design links go onto the Phase 3 tickets.' },
+        ],
+      },
+      { id: 'challenges', title: 'What went wrong',
+        group: 'learnings',
+        body: ['Most rules in this file came from a correction. Working with AI meant learning where it drifts - and writing each fix down as a standard it checks against.'],
+        listStyle: 'cards',
+        list: [
+          { icon: 'layers', label: 'Look-alikes instead of real components', text: 'The template imitated instead of instanced, 129 one-off components, links drawn as blue text. Rule: Spark and Spark+ first, live instances, never detach.' },
+          { icon: 'compass', label: 'Building something other than what was asked', text: 'A one-cell change applied to a whole row, errors invented where Spark has none. Rule: change only what was asked and invent nothing.' },
+          { icon: 'clutter', label: 'Keeping the file tidy', text: 'New screens shifted numbers and broke references; a hidden helper frame leaked everywhere. Rule: sandbox first, stable numbers, no helper layers.' },
+          { icon: 'cycle', label: 'Visual rules that had to be repeated', text: 'Focus rings on mouse edits, missing mandatory marks, clipped handles. Rule: each became a written standard, checked before handover.' },
+          { icon: 'eyeEdit', label: 'What the tools see vs what I see', text: 'Server renders and my Figma sometimes disagreed after page moves. Rule: a touch pass after every move, one page at a time.' },
+          { icon: 'gauge', label: 'Waiting instead of designing', text: 'Two fields paused over missing kit parts and 25 open questions. Rule: build, don\'t block - ask only about real conflicts.' },
+        ],
+      },
+      { id: 'standards', title: 'The standards now',
+        group: 'learnings',
+        listStyle: 'cards',
+        cardsLayout: 'list',
+        list: [
+          { label: 'Process', text: 'Sandbox first for every change, replaced in place. One page per field, no duplicates. Screen numbers never change. Check the original first. Build, don\'t block.' },
+          { label: 'Components', text: 'One plain set per field, 880 px by default. Variants only for structure. Spark Link for links, live Spark inputs, the Nested Editor for HTML inside a field. No helper layers.' },
+          { label: 'Behaviour and visuals', text: 'View mode by default; the focus ring is for keyboard only. Error screens keep the mandatory mark. Lock at the far right, tooltip above. View-mode text follows Article View.' },
+          { label: 'Communication', text: 'One Figma link per changed screen. Tag the PO where a story must change. Draft first, post only after I approve the exact text.' },
+        ],
+      },
+    ],
+  },
+];
+
+/* Hidden projects - full case-study pages that aren't listed anywhere yet
+   (home, work index, Cmd-K, "next project"). Open one directly with
+   ?p=<id>. Move an entry into PROJECTS to publish it. */
+const HIDDEN_PROJECTS = [
 ];
 
 const RESUME = {
@@ -5407,6 +5676,7 @@ const RESUME = {
 };
 
 window.PROJECTS = PROJECTS;
+window.HIDDEN_PROJECTS = HIDDEN_PROJECTS;
 window.COMPANIES = COMPANIES;
 window.RESUME = RESUME;
 
@@ -9692,7 +9962,11 @@ function ProjectSection({ s }) {
 
 /* ─── Project / case study page ─── */
 function Project({ projectId, onBack, onOpen }) {
-  const p = window.PROJECTS.find(x => x.id === projectId) || window.PROJECTS[0];
+  /* hidden projects open by id but never appear in the next-project loop;
+     the one after a hidden page is the first listed project */
+  const p = window.PROJECTS.find(x => x.id === projectId)
+    || (window.HIDDEN_PROJECTS || []).find(x => x.id === projectId)
+    || window.PROJECTS[0];
   const next = window.PROJECTS[(window.PROJECTS.indexOf(p) + 1) % window.PROJECTS.length];
   const [activeSection, setActiveSection] = useState(p.sections[0].id);
   useEffect(() => {
@@ -10133,8 +10407,13 @@ function runChannelChange(swap) {
 function App() {
   const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
   const [loading, setLoading] = useState(true);
-  const [page, setPageRaw] = useState('home');
-  const [projectId, setProjectId] = useState(null);
+  /* ?p=<id> opens a project directly - the only way into a hidden one */
+  const directId = useMemo(() => {
+    const id = new URLSearchParams(location.search).get('p');
+    return [...window.PROJECTS, ...(window.HIDDEN_PROJECTS || [])].some(x => x.id === id) ? id : null;
+  }, []);
+  const [page, setPageRaw] = useState(directId ? 'project' : 'home');
+  const [projectId, setProjectId] = useState(directId);
   const [wipe, setWipe] = useState(''); // '' | 'in' | 'out'
   const [cmdkOpen, setCmdkOpen] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
