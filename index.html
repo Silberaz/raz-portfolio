@@ -5450,11 +5450,11 @@ const PROJECTS = [
         group: 'file',
         sideBySide: true,
         list: [
-          { label: 'A stable code', text: 'such as B52@1920. Codes are never renumbered once someone has referenced them; a new screen takes the next free number.' },
-          { label: 'A title written as a flow step:', text: '"User clicks the field - edit mode". Errors start with "Error -", the last step with "End of flow -".' },
-          { label: 'The screen itself,', text: 'on the edit-mode page layout, with the real Field template instance in the right state and the field\'s component in its slot.' },
-          { label: 'Designer notes:', text: 'short bullets for developers on behaviour, limits, keyboard and screen-reader behaviour.' },
-          { label: 'Full page height.', text: 'Screens grow with their content - no crop at the fold, no fake scroll.' },
+          { icon: 'hash', label: 'A stable code', text: 'such as B52@1920. Codes are never renumbered once someone has referenced them; a new screen takes the next free number.' },
+          { icon: 'flowStep', label: 'A title written as a flow step:', text: '"User clicks the field - edit mode". Errors start with "Error -", the last step with "End of flow -".' },
+          { icon: 'screen', label: 'The screen itself,', text: 'on the edit-mode page layout, with the real Field template instance in the right state and the field\'s component in its slot.' },
+          { icon: 'notes', label: 'Designer notes:', text: 'short bullets for developers on behaviour, limits, keyboard and screen-reader behaviour.' },
+          { icon: 'fullHeight', label: 'Full page height.', text: 'Screens grow with their content - no crop at the fold, no fake scroll.' },
         ],
         sideMedia: { src: AIAD + 'file-screen-slot.jpg', caption: 'One screen slot - title, screen, and dev-facing notes underneath' },
       },
@@ -9749,6 +9749,16 @@ function ParallaxSection({ s, isSub }) {
 /* ─── Project page - one section (handles every section variant) ─── */
 /* Line icons for card lists (listStyle: 'cards') - stroke follows currentColor */
 const CARD_ICONS = {
+  /* hash - a stable screen code */
+  hash: <><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16" /></>,
+  /* step, arrow, step - a title written as a flow step */
+  flowStep: <><rect x="3.5" y="8.5" width="6" height="7" rx="1.5" /><path d="M9.5 12h6" /><path d="m13.5 9.5 2.5 2.5-2.5 2.5" /><rect x="16.5" y="8.5" width="4" height="7" rx="1.5" /></>,
+  /* browser window - the screen itself */
+  screen: <><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M3.5 8.5h17" /><path d="M7 12h6M7 15h9" /></>,
+  /* page with a folded corner - designer notes */
+  notes: <><path d="M6 3.5h9l3.5 3.5v13.5H6z" /><path d="M15 3.5V7h3.5" /><path d="M9 11.5h6M9 15h6" /></>,
+  /* arrows to both bounds - full page height */
+  fullHeight: <><path d="M5 3.5h14M5 20.5h14" /><path d="M12 6v12" /><path d="m9 9 3-3 3 3" /><path d="m9 15 3 3 3-3" /></>,
   /* person with an alert - more change than users can absorb */
   adoption: <><circle cx="9" cy="8" r="3.5" /><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><path d="M18.5 6v6" /><path d="M18.5 16v.01" /></>,
   /* price tag - too costly */
