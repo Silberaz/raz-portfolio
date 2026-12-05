@@ -4179,9 +4179,15 @@ html[data-layout="m3"] .proj-compare-note {     /* Body Large */
 html[data-layout="m3"] .proj-list,
 html[data-layout="m3"] .proj-compare-note,
 html[data-layout="m3"] .proj-placeholder { max-width: var(--m3-measure); }
-html[data-layout="m3"] .outcome-num {           /* Headline Medium */
-  font-size: 28px; line-height: 36px; letter-spacing: 0; font-weight: var(--fw-regular);
+html[data-layout="m3"] .outcome-num {           /* Display Small */
+  font-size: 44px; line-height: 52px; letter-spacing: 0; font-weight: var(--fw-medium);
+  margin-bottom: 8px;
 }
+/* the figures carry the testcard bars, in the same order as the cap pills */
+.outcome-cell:nth-child(3n+1) .outcome-num { color: var(--bar-sage); }
+.outcome-cell:nth-child(3n+2) .outcome-num { color: var(--bar-orchid); }
+.outcome-cell:nth-child(3n+3) .outcome-num { color: var(--bar-indigo); }
+.count-up { font-variant-numeric: tabular-nums; }
 
 /* spacing: groups by space, not rules */
 html[data-layout="m3"] .proj-list { gap: 12px; margin: 8px 0 24px; }
@@ -5392,14 +5398,14 @@ const PROJECTS = [
     role: 'Lead Designer, directing Claude',
     year: '2026',
     timeline: '6 weeks · 26 Oct - 4 Dec 2026',
-    platform: 'Web - Article Edit, 1920',
+    platform: 'Web - Article Edit, 1920 (pilot)',
     team: 'Designer + Claude · PO · developers',
     sector: 'B2B SaaS · Enterprise knowledge',
     kind: 'B2B SaaS',
     kinds: ['B2B SaaS', 'AI workflow'],
     company: 'KMS Lighthouse',
     tile: 'wide',
-    summary: 'How the full set of Article Edit fields was redesigned and handed off to development: one Figma file, one page per field, every screen built from real Spark parts, and every developer question answered with a link to a screen. I designed and decided; Claude built the screens in Figma, checked them and drafted the replies.',
+    summary: 'How the full set of Article Edit fields was redesigned and handed off to development: one Figma file, one page per field, every screen built from real Spark parts, and every developer question answered with a link to a screen. I designed and decided; Claude built the screens in Figma, checked them and drafted the replies. The project was the pilot for a Claude plugin I built as an internal tool for our product and design team.',
     heroImage: AIAD + 'hero-claude-figma-dev.png',
     heroContained: true,
     tileImage: AIAD + 'hero-claude-figma-dev.png',
@@ -5431,6 +5437,7 @@ const PROJECTS = [
         body: [
           'I designed and decided. Claude did the building, checking and drafting: building screens and components with real Spark instances through the Figma API, reading stories and comments in Jira, running Spark and WCAG audits with our design handoff skills, and drafting Jira replies and Teams posts for me to approve.',
           'Nothing reached the team without my sign-off. Every Jira reply was drafted first and posted only after I approved the exact text, and Teams summaries I posted myself.',
+          'Claude worked through a plugin I built as an internal tool for the product and design team, and this project was its pilot: the first real piece of work to run on it end to end.',
         ],
       },
 
@@ -5636,6 +5643,7 @@ const RESUME = {
       notes: [
         'Led the redesign of a B2B2C Help Center - admin, customization studio, and end-user surfaces - with accessibility built in.',
         'Helped drive the company\'s first design system, emphasizing consistency and usability across the whole product.',
+        'Built a Claude plugin as an internal tool for the product and design team, piloted on the Article Edit fields redesign.',
         'Ran a comprehensive product redesign, pairing the new system with feature work that lifted the overall experience.',
         'Grounded features in research - brainstorming sessions, user interviews, and iterative wireframing.',
       ],
@@ -9859,6 +9867,42 @@ function SectionList({ s }) {
   );
 }
 
+/* A figure that counts up from 0 the first time it scrolls into view.
+   Keeps any prefix/suffix ('~', '+', '%') as is; reduced motion shows the
+   final value straight away. */
+function CountUp({ value, delay = 0, duration = 1400 }) {
+  const m = String(value).match(/^(\D*)(\d+)(.*)$/);
+  const ref = React.useRef(null);
+  const [n, setN] = React.useState(m ? 0 : null);
+  React.useEffect(() => {
+    if (!m) return;
+    const target = +m[2];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(target); return; }
+    let raf, t0;
+    const tick = (t) => {
+      if (t0 == null) t0 = t + delay;
+      const k = Math.max(0, Math.min(1, (t - t0) / duration));
+      setN(Math.round(target * (1 - Math.pow(1 - k, 4))));   // ease-out quart: quick, then settles
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    // start only once it has stayed in view a moment, so a page-open scroll
+    // passing over it doesn't spend the count before anyone sees it
+    let hold;
+    const io = new IntersectionObserver(([en]) => {
+      clearTimeout(hold);
+      if (en.isIntersecting) hold = setTimeout(() => { io.disconnect(); raf = requestAnimationFrame(tick); }, 300);
+    }, { threshold: 0.6 });
+    io.observe(ref.current);
+    return () => { io.disconnect(); clearTimeout(hold); cancelAnimationFrame(raf); };
+  }, [value]);
+  if (!m) return value;
+  return (
+    <span ref={ref} className="count-up" aria-label={value}>
+      <span aria-hidden="true">{m[1]}{n}{m[3]}</span>
+    </span>
+  );
+}
+
 function ProjectSection({ s }) {
   const isSub = !!s.group;
   if (s.parallax && !s.placeholder) return <ParallaxSection s={s} isSub={isSub} />;
@@ -9891,9 +9935,9 @@ function ProjectSection({ s }) {
       <div id={`s-${s.id}`} className={`proj-section ${isSub ? 'is-sub' : ''}`}>
         {titleBlock}
         <div className="outcome-grid">
-          {s.items.map(it => (
+          {s.items.map((it, i) => (
             <div key={it.label} className="outcome-cell">
-              <div className="outcome-num">{it.num}</div>
+              <div className="outcome-num"><CountUp value={it.num} delay={i * 140} /></div>
               <div className="outcome-label">{it.label}</div>
             </div>
           ))}
