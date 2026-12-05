@@ -4515,6 +4515,35 @@ html[data-layout="m3"] .uf-flow-label-text {
 .hcf .fv-edge-label { fill: var(--muted); font-family: var(--ff-body); letter-spacing: .2px; }
 .hcf .fv-edge-label-bg { fill: var(--hcf-lane); }
 
+/* ── Product map (Redesign › Product Mapping) ──
+   Same tonal vocabulary as the flows: areas are lanes a step off the
+   ground, features a tone up inside them. Only the problems get colour -
+   indigo for one concept scattered across areas, orchid for a feature
+   that duplicates another one. */
+.pm {
+  --pm-lane: color-mix(in oklab, var(--ink) 6%, var(--ground));
+  --pm-tone: color-mix(in oklab, var(--ink) 11%, var(--ground));
+  --pm-scatter: color-mix(in oklab, var(--bar-indigo-surface) 38%, var(--ground));
+  --pm-dup: color-mix(in oklab, var(--bar-orchid-surface) 30%, var(--ground));
+  font-family: var(--ff-body); color: var(--ink);
+}
+.pm-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 14px; font-size: 13px; color: var(--ink-dim); letter-spacing: .2px; }
+.pm-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.pm-legend i { width: 18px; height: 12px; border-radius: 4px; display: inline-block; }
+.pm-legend .pm-k-scatter { background: var(--pm-scatter); }
+.pm-legend .pm-k-dup { background: var(--pm-dup); }
+.pm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pm-area { background: var(--pm-lane); border-radius: 16px; padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+.pm-area h4 { margin: 0 2px; line-height: 1.3; font-family: var(--ff-body); font-size: 15px; font-weight: var(--fw-medium); letter-spacing: .1px; color: var(--ink); }
+.pm-entry { margin: 0 2px 6px; font-size: 12.5px; color: var(--muted); letter-spacing: .2px; line-height: 1.35; }
+.pm-feat { background: var(--pm-tone); border-radius: 8px; padding: 7px 10px; font-size: 13.5px; line-height: 1.3; letter-spacing: .15px; }
+.pm-feat.is-scatter { background: var(--pm-scatter); }
+.pm-feat.is-dup { background: var(--pm-dup); }
+.pm-feat small { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-dim); letter-spacing: .2px; }
+/* draft: stand-in content, dimmed as a reminder to replace it */
+.proj-media-item.is-draft .pm { opacity: .35; filter: grayscale(.6); pointer-events: none; }
+@media (max-width: 640px) { .pm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* ═══ Test-card palette (opt-in experiment) ══════════════════════════════
    Switched on site-wide by data-palette="testcard" on <html>. Every Signal family is re-pointed at its bar on the "No signal / TV test
    signal" card (sampled off the image):
@@ -4957,7 +4986,7 @@ const PROJECTS = [
           'The map showed what years of patching had hidden: no clear hierarchy, related features scattered across the product, several features doing the same job, and entry points with no logic behind them.',
         ],
         media: [
-          { placeholder: true, caption: 'Product map - every feature, where it lived, and what it overlapped with', kind: 'wide' },
+          { diagram: 'product-map', draft: true, caption: 'Product map - every feature, where it lived, and what it overlapped with', kind: 'wide' },
         ],
       },
       { id: 'users', title: 'Three Users',
@@ -8365,6 +8394,54 @@ function roundedPath(d, r = 10) {
   return out + ` L ${lx} ${ly}`;
 }
 
+/* ─── Product map (Product Mapping section) ───
+   Stand-in content until the real map is pulled in: every area, how you
+   reach it, and its features. s = one concept scattered across areas,
+   d = duplicates the named feature elsewhere. */
+const PRODUCT_MAP = [
+  { area: 'Article editor', entry: 'Article ⋯ menu', feats: [
+    ['Rich-text editor'], ['Templates'], ['Attachments'], ['Version history'],
+    ['Article access', 's'], ['Review date', 'd', 'Expiry alerts'], ['Translations'] ] },
+  { area: 'Content tree', entry: 'Left nav', feats: [
+    ['Categories'], ['Folders'], ['Move and copy'], ['Group visibility', 's'],
+    ['Bulk publish', 'd', 'Bulk actions'], ['Favorites'] ] },
+  { area: 'Admin console', entry: 'Top menu', feats: [
+    ['Users and groups'], ['Permissions', 's'], ['Field library'], ['Approval workflow'],
+    ['Import', 'd', 'Import / export'] ] },
+  { area: 'Settings', entry: 'Gear icon · Avatar menu', feats: [
+    ['Portal branding'], ['Search settings'], ['User roles', 's'],
+    ['Notifications', 'd', 'Content alerts'], ['Languages'] ] },
+  { area: 'Tools', entry: 'Editor ⋯ menu', feats: [
+    ['Bulk actions', 'd', 'Bulk publish'], ['Import / export', 'd', 'Import'],
+    ['Expiry alerts', 'd', 'Review date'], ['Broken links'] ] },
+  { area: 'Reports', entry: 'Top menu · Home widget', feats: [
+    ['Usage'], ['Search analytics'], ['Article feedback'],
+    ['Content alerts', 'd', 'Notifications'] ] },
+];
+function ProductMap() {
+  return (
+    <div className="pm" role="group" aria-label="Product map: six product areas, how each is reached, and their features">
+      <div className="pm-legend">
+        <span><i className="pm-k-scatter" />Same concept, scattered</span>
+        <span><i className="pm-k-dup" />Duplicates another feature</span>
+      </div>
+      <div className="pm-grid">
+        {PRODUCT_MAP.map(a => (
+          <section key={a.area} className="pm-area">
+            <h4>{a.area}</h4>
+            <div className="pm-entry">via {a.entry}</div>
+            {a.feats.map(([name, flag, twin]) => (
+              <div key={name} className={`pm-feat ${flag === 's' ? 'is-scatter' : flag === 'd' ? 'is-dup' : ''}`}>
+                {name}{twin && <small>same as {twin}</small>}
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ─── Article versioning flow diagram (User Flows section) ─── */
 function UserFlowDiagram() {
   return (
@@ -9050,9 +9127,11 @@ function ProjectMedia({ items }) {
   return (
     <div className={`proj-media ${allThumb ? 'thumbs' : allThird ? 'trio' : 'stack'}`}>
       {items.map((m, i) => (
-        <figure key={i} className={`proj-media-item k-${m.kind || 'wide'} ${isVideo(m.src) ? 'is-video' : ''} ${m.placeholder ? 'is-placeholder' : ''} ${m.diagram ? 'is-diagram' : ''} ${m.bare ? 'is-bare' : ''}`}>
+        <figure key={i} className={`proj-media-item k-${m.kind || 'wide'} ${isVideo(m.src) ? 'is-video' : ''} ${m.placeholder ? 'is-placeholder' : ''} ${m.diagram ? 'is-diagram' : ''} ${m.bare ? 'is-bare' : ''} ${m.draft ? 'is-draft' : ''}`}>
           {m.diagram === 'user-flow' ? (
             <UserFlowDiagram />
+          ) : m.diagram === 'product-map' ? (
+            <ProductMap />
           ) : m.placeholder ? (
             <div className="proj-media-placeholder"><span>{m.label || 'Image placeholder'}</span></div>
           ) : isVideo(m.src) ? (
