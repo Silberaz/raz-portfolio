@@ -2314,6 +2314,13 @@ footer a:hover { color: var(--accent); }
 .proj-concepts-media .proj-side-gallery-frame {
   padding: 5%; background: #36343C; border-radius: var(--m3-r-md, 12px);
 }
+/* Product Redesign: its concept frames sit on the redesign cover's plum ground */
+.proj-page[data-project="product-redesign"] .proj-concepts-media .proj-side-gallery-frame {
+  background:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,.04) 0 1px, transparent 1px 4px),
+    radial-gradient(70% 60% at 50% 50%, rgba(120,84,140,.28), transparent 75%),
+    linear-gradient(to bottom, #34223E, #140F18);
+}
 html[data-layout="m3"] .proj-concepts-media .proj-side-gallery-frame img { border-color: transparent; border-radius: 4px; }
 html[data-layout="m3"] .proj-concepts-media .proj-side-gallery-frame .proj-caption { color: #D4D2D9; }
 .proj-concepts-layer {
@@ -10165,7 +10172,7 @@ function Project({ projectId, onBack, onOpen }) {
   }, [activeSection]);
 
   return (
-    <div className="page active proj-page">
+    <div className="page active proj-page" data-project={projectId}>
       <a className="back-btn" href="#" onClick={e => { e.preventDefault(); onBack(); }}>
         <span>←</span> All work
       </a>
