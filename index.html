@@ -1907,6 +1907,10 @@ footer a:hover { color: var(--accent); }
   .proj-beforeafter { grid-template-columns: 1fr 1fr; }
   .proj-media.thumbs { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
   .outcome-grid { grid-template-columns: repeat(3, 1fr); }
+  .outcome-grid.is-four { grid-template-columns: repeat(2, 1fr); }   /* 2x2, no orphan cell */
+}
+@media (min-width: 960px) {
+  .outcome-grid.is-four { grid-template-columns: repeat(4, 1fr); }
 }
 
 /* ─── Responsive - desktop (≥960px) ───
@@ -4205,6 +4209,9 @@ html[data-layout="m3"] .outcome-num {           /* Display Small */
 .outcome-cell:nth-child(3n+1) .outcome-num { color: var(--bar-sage); }
 .outcome-cell:nth-child(3n+2) .outcome-num { color: var(--bar-orchid); }
 .outcome-cell:nth-child(3n+3) .outcome-num { color: var(--bar-indigo); }
+/* a fourth figure takes the tomato bar, so no colour repeats */
+.outcome-grid.is-four .outcome-cell:nth-child(4) .outcome-num { color: var(--tomato-400); }
+[data-theme="light"] .outcome-grid.is-four .outcome-cell:nth-child(4) .outcome-num { color: var(--tomato-600); }
 .count-up { font-variant-numeric: tabular-nums; }
 
 /* spacing: groups by space, not rules */
@@ -4889,6 +4896,15 @@ const PROJECTS = [
     heroImage: 'spark/spark images/hero-bento-2800.png',
     heroContained: true,
     sections: [
+      /* Raz fills in the numbers: num: '120' or '~120' counts up on scroll */
+      { id: 'numbers', title: 'At a glance', kind: 'outcomes',
+        items: [
+          { num: '{{ N }}', label: 'tokens' },
+          { num: '{{ N }}', label: 'components' },
+          { num: '{{ N }}', label: 'variants' },
+          { num: '{{ N }}', label: 'organisms' },
+        ],
+      },
       { id: 'context', title: 'Context', body: [
         'KMS Lighthouse builds enterprise knowledge management software - the tool support agents, banks, and telcos use to find a verified answer in seconds. It\'s sold white-label, so every customer sees it under their own brand.',
         'Inside it are three user groups with three separate interfaces: a dense authoring environment for knowledge managers, a fast, low-friction lookup experience for agents under time pressure, and an admin interface for the smallest group, the people who run the system. Spark currently covers authoring and agent lookup; the admin interface joins later in the redesign roadmap.',
@@ -9954,7 +9970,7 @@ function ProjectSection({ s }) {
     return (
       <div id={`s-${s.id}`} className={`proj-section ${isSub ? 'is-sub' : ''}`}>
         {titleBlock}
-        <div className="outcome-grid">
+        <div className={`outcome-grid ${s.items.length === 4 ? 'is-four' : ''}`}>
           {s.items.map((it, i) => (
             <div key={it.label} className="outcome-cell">
               <div className="outcome-num"><CountUp value={it.num} delay={i * 140} /></div>
