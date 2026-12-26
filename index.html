@@ -4890,7 +4890,7 @@ const PROJECTS = [
     kind: 'Design system',
     company: 'KMS Lighthouse',
     tags: ['Design System', 'Component Library', 'Design Tokens', 'Figma'],
-    statusNote: 'In active internal rollout - not yet shipped to customers.',
+    statusNote: 'Live in customer-facing screens, with more rolling out in stages.',
     tile: 'sq',
     summary: 'The design system behind KMS Lighthouse - tokens, components, and documentation for a white-label product used by three very different groups: knowledge managers authoring content, agents looking up answers under pressure, and admins running the system. Every surface carries the customer\'s brand, not ours.',
     /* the hero, in the same 4:3 tile as Product Redesign - cover fills it, centred */
@@ -4986,8 +4986,8 @@ const PROJECTS = [
       },
       { id: 'status', title: 'Where it stands',
         body: [
-          'Spark is in internal rollout across {{ N }} product teams. {{ First surface adopted / what\'s live in Figma vs. code }}. Customer-facing release is planned for {{ timeline }}, and I\'ll update this page with adoption and velocity numbers once we have them.',
-          'What I\'d measure at launch: time from design to shipped screen, share of UI built from Spark components, accessibility defects caught before QA, and how many customers brand the product themselves instead of asking us.',
+          'Spark is live in customer-facing screens, with more rolling out in stages as the product redesign ships. I\'ll update this page with adoption and velocity numbers once we have them.',
+          'What I\'d measure as it rolls out: time from design to shipped screen, share of UI built from Spark components, accessibility defects caught before QA, and how many customers brand the product themselves instead of asking us.',
         ],
       },
       /* What I'd do differently - Raz edits by hand. Example of the register to aim for:
@@ -5015,7 +5015,7 @@ const PROJECTS = [
     kind: 'B2B SaaS',
     company: 'KMS Lighthouse',
     tile: 'sq',
-    summary: 'A redesign of the KMS Lighthouse platform that started by untangling 15 years of piled-on features, pivoted mid-project, and shipped a facelift users could actually adopt.',
+    summary: 'A redesign of the KMS Lighthouse platform that started by untangling 15 years of piled-on features, pivoted mid-project, and became a facelift users could actually adopt, shipping in stages.',
     heroImage: 'redesign/cover-hero-2800.webp',
     heroContained: true,
     tileImage: 'redesign/tile-1848.webp',
@@ -5189,7 +5189,7 @@ const PROJECTS = [
         ],
       },
       { id: 'outcome', title: 'Outcome & Key Takeaways',
-        body: ['The facelift shipped on a unified grid and component system, and the product map still guides what gets consolidated next.'],
+        body: ['The facelift is shipping in stages, on a unified grid and component system. The article view, advanced search and AI features are live, and article editing is up next. The product map still guides what gets consolidated after that.'],
         list: [
           { icon: 'map', label: 'Audit before you design.', text: 'Mapping the product showed us the real problem wasn\'t the UI, it was the structure.' },
           { icon: 'compass', label: 'Research makes the pivot possible.', text: 'Testing early told us to change course before we\'d built the wrong thing.' },
@@ -8455,7 +8455,6 @@ const PRODUCT_MAP = [
     ['Inbox bell', 's'], ['Profile and language', 's'] ] },
   { area: 'Find and use knowledge', who: 'Agents', feats: [
     ['Search bar and results', 'o'], ['Keyword search', 'o'], ['Advanced search', 'o'],
-    ['AI answer in search', 'd'], ['AI Assistant chat', 'd'], ['Get Answer', 'd'],
     ['Article view'], ['Scenarios'], ['Folder views', 'd'],
     ['Comparison', 'd'], ['Favorites, basket, follow', 'o'] ] },
   { area: 'Send to a customer', who: 'Agents', feats: [
@@ -8479,7 +8478,7 @@ const PRODUCT_MAP = [
     ['Settings', 's'], ['Monitoring', 's'], ['Search tuning', 'o'],
     ['Layout editor', 'o'], ['Manage homepages', 'o'], ['Connectors', 's'] ] },
   { area: 'Platform', who: 'Behind the scenes', feats: [
-    ['Public API'], ['AI services'], ['Search indexing'], ['Messaging gateways'], ['Machine translation'] ] },
+    ['Public API'], ['Search indexing'], ['Messaging gateways'], ['Machine translation'] ] },
 ];
 const PM_KIND = { s: 'is-scatter', o: 'is-overlap', d: 'is-dup' };
 function ProductMap() {
