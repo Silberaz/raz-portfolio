@@ -4896,13 +4896,14 @@ const PROJECTS = [
     heroImage: 'spark/spark images/hero-bento-2800.png',
     heroContained: true,
     sections: [
-      /* Raz fills in the numbers: num: '120' or '~120' counts up on scroll */
+      /* Counted in Figma: Spark variables, component families and variants (icons and
+         internal assets included), plus the Organisms section of Spark+ */
       { id: 'numbers', title: 'At a glance', kind: 'outcomes',
         items: [
-          { num: '{{ N }}', label: 'tokens' },
-          { num: '{{ N }}', label: 'components' },
-          { num: '{{ N }}', label: 'variants' },
-          { num: '{{ N }}', label: 'organisms' },
+          { num: '305', label: 'tokens' },
+          { num: '630', label: 'components' },
+          { num: '4,111', label: 'variants' },
+          { num: '10', label: 'organisms' },
         ],
       },
       { id: 'context', title: 'Context', body: [
@@ -9907,12 +9908,12 @@ function SectionList({ s }) {
    Keeps any prefix/suffix ('~', '+', '%') as is; reduced motion shows the
    final value straight away. */
 function CountUp({ value, delay = 0, duration = 1400 }) {
-  const m = String(value).match(/^(\D*)(\d+)(.*)$/);
+  const m = String(value).match(/^(\D*)(\d[\d,]*)(.*)$/);   // '4,111' counts as one number
   const ref = React.useRef(null);
   const [n, setN] = React.useState(m ? 0 : null);
   React.useEffect(() => {
     if (!m) return;
-    const target = +m[2];
+    const target = +m[2].replace(/,/g, '');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(target); return; }
     let raf, t0;
     const tick = (t) => {
@@ -9934,7 +9935,7 @@ function CountUp({ value, delay = 0, duration = 1400 }) {
   if (!m) return value;
   return (
     <span ref={ref} className="count-up" aria-label={value}>
-      <span aria-hidden="true">{m[1]}{n}{m[3]}</span>
+      <span aria-hidden="true">{m[1]}{m[2].includes(',') ? n.toLocaleString('en-US') : n}{m[3]}</span>
     </span>
   );
 }
