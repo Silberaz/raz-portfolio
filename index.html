@@ -2244,6 +2244,9 @@ footer a:hover { color: var(--accent); }
 @media (min-width: 640px) {
   .proj-mosaic { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: stretch; }
   .proj-mosaic-side { gap: 1.25rem; }
+  /* three on the right: a wider left item, so its height fits all three and the
+     cropped one never gets shorter than its 16:9 neighbours */
+  .proj-mosaic.is-three { grid-template-columns: minmax(0, 1.47fr) minmax(0, 1fr); }
   /* the tall placeholder matches the right column's height */
   .proj-mosaic-item.is-main { height: 100%; }
   .proj-mosaic-item.is-main .proj-media-placeholder { aspect-ratio: auto; flex: 1 1 auto; min-height: 0; }
@@ -4856,10 +4859,11 @@ const PROJECTS = [
           'For end users, success is one thing: the right answer, fast. A hero search anchored in the brand\'s own identity, category cards mapped to the most common tasks, and clean article pages with related links and step-by-step guides.',
           'An AI Answer feature streams a direct response above the results, closing with the sources it drew on and a plain caveat that it isn\'t infallible.',
         ],
-        /* mosaic: first item tall on the left, the next two stacked on the right */
+        /* mosaic: first item tall on the left, the rest stacked on the right */
         mosaic: [
-          { src: 'help center/end user experience/homepage-trimmed.png', caption: 'Homepage - hero search' },
+          { src: 'help center/end user experience/homepage-style2-trimmed.webp', caption: 'Homepage - hero search' },
           { src: 'help center/end user experience/article 2.png', caption: 'Article view', fill: true },
+          { src: 'help center/end user experience/topic-page-1600.webp', caption: 'Topic page' },
           { src: 'help center/end user experience/HC_Guide_Page2.png', caption: 'Guide' },
         ],
         media: [
@@ -9160,7 +9164,7 @@ function ProjectMosaic({ items }) {
     </figure>
   );
   return (
-    <div className="proj-mosaic">
+    <div className={`proj-mosaic ${side.length === 3 ? 'is-three' : ''}`}>
       {cell(main, 'main', 'is-main')}
       <div className="proj-mosaic-side">
         {side.map((m, i) => cell(m, i, 'is-side'))}
