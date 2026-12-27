@@ -2224,10 +2224,11 @@ footer a:hover { color: var(--accent); }
 }
 .proj-media-item.k-sq   .proj-media-placeholder { aspect-ratio: 4 / 3; }
 /* Trio - three equal tiles in a row (kind: 'third'); stacked on phones */
-.proj-media.trio { display: grid; grid-template-columns: 1fr; gap: 1rem; align-items: start; }
+.proj-media:is(.trio, .duo) { display: grid; grid-template-columns: 1fr; gap: 1rem; align-items: start; }
 .proj-media-item.k-third .proj-media-placeholder { aspect-ratio: 4 / 3; }
 @container pane (min-width: 600px) {
   .proj-media.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .proj-media.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Mosaic - tall item left, stacked items right; one column on phones */
@@ -4951,6 +4952,8 @@ const PROJECTS = [
         sideBySide: true,
         sideMedia: { src: 'spark/spark images/tokens-2400.jpg?v=2',
           caption: 'Semantic color and type tokens, mirrored between Figma and code' },
+        /* full-width video slot, hidden until the video is ready - uncomment and set src:
+        media: [{ src: 'spark/….mp4', kind: 'wide', bare: true, caption: '…' }], */
       },
       { id: 'components', title: 'Components',
         body: [
@@ -4970,7 +4973,30 @@ const PROJECTS = [
             media: { srcs: ['spark/spark images/usage-1.png', 'spark/spark images/usage-2.png', 'spark/spark images/usage-3.png'], bare: true,
                      caption: 'Cards in use - content, selection, grid and mobile layouts' } },
         ],
-        media: [
+      },
+      /* The real Spark components, cut from 200% captures of the Figma file.
+         Source: .video-work/spark-library/compose.py */
+      { id: 'library', title: 'From the library',
+        subsections: [
+          { title: 'Components', media: [
+            { src: 'spark/spark images/library-field.webp', kind: 'third', bare: true, caption: 'Text field' },
+            { src: 'spark/spark images/library-segmented.webp', kind: 'third', bare: true, caption: 'Segmented control' },
+            { src: 'spark/spark images/library-banner.webp', kind: 'third', bare: true, caption: 'Banner' },
+          ] },
+          { title: 'Variants', media: [
+            { src: 'spark/spark images/library-button-states.webp', kind: 'wide', bare: true, caption: 'Button - four types, five states' },
+          ] },
+          { title: 'Organisms', media: [
+            { src: 'spark/spark images/library-table.webp', kind: 'wide', bare: true, caption: 'Data table' },
+          ], pair: [
+            { src: 'spark/spark images/library-date-picker.webp', kind: 'pair', bare: true, caption: 'Date range picker' },
+            { src: 'spark/spark images/library-dialog.webp', kind: 'pair', bare: true, caption: 'Dialog' },
+          ] },
+          { title: 'Component page', media: [
+            { src: 'spark/spark images/library-component-page.webp', kind: 'wide', bare: true, caption: 'Text inputs - guidelines, variants and usage' },
+          ] },
+        ],
+        closingMedia: [
           { src: 'spark/spark images/new-vs-old-2400.png', kind: 'wide', bare: true,
             caption: 'The same screen, before and after Spark' },
         ],
@@ -9177,6 +9203,7 @@ function ProjectMedia({ items }) {
   if (!items || !items.length) return null;
   const allThumb = items.length > 1 && items.every(m => m.kind === 'sq');
   const allThird = items.length > 1 && items.every(m => m.kind === 'third');
+  const allPair = items.length > 1 && items.every(m => m.kind === 'pair');
   const isVideo = (src) => /\.(mp4|mov|webm|ogg)$/i.test(src || '');
   /* items carrying `col` lay out as staggered columns - each column stacks
      at its images' natural heights, so the two never line up row by row */
@@ -9193,7 +9220,7 @@ function ProjectMedia({ items }) {
     );
   }
   return (
-    <div className={`proj-media ${allThumb ? 'thumbs' : allThird ? 'trio' : 'stack'}`}>
+    <div className={`proj-media ${allThumb ? 'thumbs' : allThird ? 'trio' : allPair ? 'duo' : 'stack'}`}>
       {items.map((m, i) => (
         <figure key={i} className={`proj-media-item k-${m.kind || 'wide'} ${isVideo(m.src) ? 'is-video' : ''} ${m.placeholder ? 'is-placeholder' : ''} ${m.diagram ? 'is-diagram' : ''} ${m.bare ? 'is-bare' : ''} ${m.draft ? 'is-draft' : ''}`}>
           {m.diagram === 'user-flow' ? (
@@ -10127,8 +10154,10 @@ function ProjectSection({ s }) {
               <h3 className="proj-sub-title">{sub.title}</h3>
               {sub.body?.map((para, j) => <p key={j}>{para}</p>)}
               {sub.media && <ProjectMedia items={sub.media} />}
+              {sub.pair && <ProjectMedia items={sub.pair} />}
             </div>
           ))}
+          {s.closingMedia && <div className="proj-subsection"><ProjectMedia items={s.closingMedia} /></div>}
           {s.beforeAfter && (
             <div className="proj-beforeafter">
               <figure>
