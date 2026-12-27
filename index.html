@@ -4213,9 +4213,8 @@ html[data-layout="m3"] .outcome-num {           /* Display Small */
 .outcome-cell:nth-child(3n+1) .outcome-num { color: var(--bar-sage); }
 .outcome-cell:nth-child(3n+2) .outcome-num { color: var(--bar-orchid); }
 .outcome-cell:nth-child(3n+3) .outcome-num { color: var(--bar-indigo); }
-/* a fourth figure takes the tomato bar, so no colour repeats */
-.outcome-grid.is-four .outcome-cell:nth-child(4) .outcome-num { color: var(--tomato-400); }
-[data-theme="light"] .outcome-grid.is-four .outcome-cell:nth-child(4) .outcome-num { color: var(--tomato-600); }
+/* the four-up row (Spark) stays in plain ink */
+.outcome-grid.is-four .outcome-cell .outcome-num { color: var(--ink); }
 .count-up { font-variant-numeric: tabular-nums; }
 
 /* spacing: groups by space, not rules */
@@ -10723,6 +10722,7 @@ function App() {
   // index route, leaving the About section invisible. The scroll handler
   // belt-and-suspenders every reveal check on every scroll event.)
   useEffect(() => {
+    let stop = null;
     const t = setTimeout(() => {
       const SELECTOR = '.reveal:not(.visible), .clip-reveal:not(.visible)';
       const revealInView = () => {
@@ -10747,13 +10747,23 @@ function App() {
       document.querySelectorAll(SELECTOR).forEach(el => io.observe(el));
       // Fallback path: scroll listener catches anything the observer misses.
       window.addEventListener('scroll', revealInView, { passive: true });
-      // Cleanup
-      return () => {
+      // Elements added later (e.g. tiles brought back by the work filters)
+      // need observing too, or they stay at opacity 0.
+      const mo = new MutationObserver((records) => {
+        records.forEach(rec => rec.addedNodes.forEach(n => {
+          if (n.nodeType !== 1) return;
+          if (n.matches(SELECTOR)) io.observe(n);
+          n.querySelectorAll(SELECTOR).forEach(el => io.observe(el));
+        }));
+      });
+      mo.observe(document.getElementById('root'), { childList: true, subtree: true });
+      stop = () => {
         io.disconnect();
+        mo.disconnect();
         window.removeEventListener('scroll', revealInView);
       };
     }, 100);
-    return () => clearTimeout(t);
+    return () => { clearTimeout(t); if (stop) stop(); };
   }, [page, projectId]);
 
   return (
