@@ -4027,17 +4027,21 @@ html[data-layout="m3"] .about {
   padding: var(--m3-section-gap) var(--pad-x); border-top: 0;
   gap: 32px var(--m3-gap);
 }
-/* the frame (its yellow ground) spans the full column; its height stays what
-   the 3:4 frame had - 4/3 of the column, capped at 540 - and the illustration
-   keeps its size, centred */
+/* the frame spans the full column; its height is 4/3 of the column, capped at 540.
+   The photo is 3:4 and always full width, so it covers the frame; when the cap
+   crops it, the window sits 30% down so the head stays centred. It is offset
+   rather than object-fit: cover, because the slice glitch reads the image box. */
 html[data-layout="m3"] .about-photo-col { container-type: inline-size; }
-/* the avatar is toned warm (soft sepia), so its card is cream rather than butter */
-.about .signal-tv { --signal-tv-bg: #F0DEBA; }
+.about .signal-tv { --signal-tv-bg: #A9AAA8; }   /* the photo's wall, while it loads */
 html[data-layout="m3"] .about .signal-tv {
+  --photo-h: min(var(--signal-tv-max-h), calc(100cqw * 4 / 3));
+  --photo-y: calc((var(--photo-h) - 100cqw * 4 / 3) * .3);
   border-radius: var(--m3-r-lg);
-  width: 100%; aspect-ratio: auto;
-  height: min(var(--signal-tv-max-h), calc(100cqw * 4 / 3));
+  width: 100%; aspect-ratio: auto; height: var(--photo-h);
+  align-items: flex-start;
 }
+html[data-layout="m3"] .about .signal-tv__img { flex: none; width: calc(100% + 4px); margin: 0 -2px; max-height: none; top: var(--photo-y); }
+html[data-layout="m3"] .about .signal-tv__ghost { width: calc(100% + 4px); max-height: none; top: calc(var(--photo-y) + 100cqw * 2 / 3 + 1.4px); }
 html[data-layout="m3"] .about-eyebrow {         /* Label Large */
   font-size: 14px; line-height: 20px; font-weight: var(--fw-medium); letter-spacing: .1px;
   margin-bottom: 16px;
@@ -8195,10 +8199,10 @@ function Home({ onOpen, tweaks, openContact }) {
 
       <section className="about" id="about">
         <div className="about-photo-col">
-          <div className="signal-tv clip-reveal" style={{'--signal-tv-img-w':'78%','--signal-tv-img-max-h':'86%'}}>
-            <img className="signal-tv__img" src="about/me.png" alt="Raz - illustrated avatar" />
-            <img className="signal-tv__ghost signal-tv__ghost--r" src="about/me.png" aria-hidden="true" />
-            <img className="signal-tv__ghost signal-tv__ghost--c" src="about/me.png" aria-hidden="true" />
+          <div className="signal-tv clip-reveal">
+            <img className="signal-tv__img" src="about/raz.webp" alt="Portrait of Raz Silberman" />
+            <img className="signal-tv__ghost signal-tv__ghost--r" src="about/raz.webp" aria-hidden="true" />
+            <img className="signal-tv__ghost signal-tv__ghost--c" src="about/raz.webp" aria-hidden="true" />
             <div className="signal-tv__grain" aria-hidden="true"></div>
             <div className="signal-tv__slices" aria-hidden="true"></div>
           </div>
@@ -8300,10 +8304,10 @@ function About({ onOpen }) {
     <div className="page active">
       <section className="about" style={{paddingTop:'9rem', borderTop:'none'}}>
         <div className="about-photo-col">
-          <div className="signal-tv" style={{'--signal-tv-img-w':'78%','--signal-tv-img-max-h':'86%'}}>
-            <img className="signal-tv__img" src="about/me.png" alt="Raz - illustrated avatar" />
-            <img className="signal-tv__ghost signal-tv__ghost--r" src="about/me.png" aria-hidden="true" />
-            <img className="signal-tv__ghost signal-tv__ghost--c" src="about/me.png" aria-hidden="true" />
+          <div className="signal-tv">
+            <img className="signal-tv__img" src="about/raz.webp" alt="Portrait of Raz Silberman" />
+            <img className="signal-tv__ghost signal-tv__ghost--r" src="about/raz.webp" aria-hidden="true" />
+            <img className="signal-tv__ghost signal-tv__ghost--c" src="about/raz.webp" aria-hidden="true" />
             <div className="signal-tv__grain" aria-hidden="true"></div>
             <div className="signal-tv__slices" aria-hidden="true"></div>
           </div>
