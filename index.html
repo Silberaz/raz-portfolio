@@ -3874,14 +3874,15 @@ html[data-layout="m3"] .proj-split.is-cols .proj-split-text { position: static; 
   html[data-layout="m3"] .proj-split.is-cols .proj-split-text { position: sticky; top: calc(var(--m3-bar-h) + 24px); }
 }
 html[data-layout="m3"] .proj-tabs { margin: 0 0 24px; }
-/* segmented control and tab text side by side, top aligned, on the pane's two columns */
+/* tab text left, segmented control right (on the card's edge), top aligned; when
+   stacked, the control stays above the text it switches */
 html[data-layout="m3"] .proj-tabs-card { display: grid; gap: 24px; }
 html[data-layout="m3"] .proj-tabs-text .proj-tabs-layer > :last-child { margin-bottom: 0; }
 @container pane (min-width: 840px) {
   html[data-layout="m3"] .proj-tabs-control {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start;
   }
-  html[data-layout="m3"] .proj-tabs-control .proj-tabs-seg { margin-bottom: 0; }
+  html[data-layout="m3"] .proj-tabs-control .proj-tabs-seg { margin-bottom: 0; order: 1; justify-self: end; }
 }
 html[data-layout="m3"] .proj-tabs-side > p:last-of-type { margin-bottom: 24px; }
 
